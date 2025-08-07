@@ -142,4 +142,4 @@ The chatbot uses the following environment variables:
 
 ## License
 
-[Add your license here]
+[TODO: Add your license here]

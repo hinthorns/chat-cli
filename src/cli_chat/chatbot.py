@@ -8,7 +8,7 @@ from langchain_community.tools.file_management.list_dir import ListDirectoryTool
 from langchain_unstructured import UnstructuredLoader
 
 
-def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: int = 10) -> str:
+async def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: int = 10) -> str:
     """Create a summary file by extracting head and tail lines from a text file.
     
     Args:
@@ -84,7 +84,7 @@ def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: int = 
         return f"Error creating summary for '{file_path}': {str(e)}"
 
 
-def unstructured_loader(file_path: str) -> str:
+async def unstructured_loader(file_path: str) -> str:
     """Load a document using the UnstructuredLoader.
     
     Args:
@@ -112,7 +112,7 @@ def unstructured_loader(file_path: str) -> str:
         )
         
         # Load the document
-        documents = list(loader.lazy_load())
+        documents = await list(loader.alazy_load())
         
         if not documents:
             return f"No content extracted from '{file_path}'"
