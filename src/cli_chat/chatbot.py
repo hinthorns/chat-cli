@@ -2,6 +2,7 @@ import contextlib
 import os
 from pathlib import Path
 
+import aiofiles
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.prebuilt import create_react_agent
 from langchain_community.tools.file_management.list_dir import ListDirectoryTool
@@ -28,9 +29,11 @@ async def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: 
         if path.suffix.lower() in ['.pdf', '.doc', '.docx', '.xlsx', '.zip', '.tar', '.gz']:
             return f"Error: '{file_path}' is not a text file. Use unstructured_loader for binary files."
         
-        # Read the file and get total lines
-        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-            lines = f.readlines()
+        # Read the file asynchronously and get total lines
+        lines = []
+        async with aiofiles.open(path, 'r', encoding='utf-8', errors='ignore') as f:
+            async for line in f:
+                lines.append(line)
         
         total_lines = len(lines)
         
@@ -72,9 +75,9 @@ async def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: 
         # Create output filename
         output_path = path.with_suffix(f"{path.suffix}.summary.txt")
         
-        # Write summary file
-        with open(output_path, 'w', encoding='utf-8') as f:
-            f.writelines(summary_lines)
+        # Write summary file asynchronously
+        async with aiofiles.open(output_path, 'w', encoding='utf-8') as f:
+            await f.writelines(summary_lines)
         
         return f"Successfully created summary file: {output_path}\n" \
                f"Original file: {path.name} ({total_lines} lines)\n" \
@@ -111,8 +114,10 @@ async def unstructured_loader(file_path: str) -> str:
             api_key=api_key if api_key else None  # Only pass if not empty
         )
         
-        # Load the document
-        documents = await list(loader.alazy_load())
+        # Load the document asynchronously
+        documents = []
+        async for doc in loader.alazy_load():
+            documents.append(doc)
         
         if not documents:
             return f"No content extracted from '{file_path}'"

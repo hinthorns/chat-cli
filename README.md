@@ -24,6 +24,7 @@ The chatbot can interact with your file system using the following tools:
 - Supports various file formats (PDF, DOC, HTML, Markdown, etc.)
 - Uses the Docker-hosted Unstructured service for processing
 - Handles binary files and complex document structures
+- **Async optimized**: Uses asynchronous API calls for non-blocking document processing
 
 ### 3. File Summaries (`create_file_summary`)
 - Create quick summaries of large text files
@@ -31,6 +32,7 @@ The chatbot can interact with your file system using the following tools:
 - Saves summaries as `.summary.txt` files
 - Perfect for getting overviews without reading entire files
 - Configurable number of head/tail lines (default: 10 each)
+- **Async optimized**: Uses non-blocking file I/O for better performance
 
 
 ## Installation
@@ -115,6 +117,7 @@ The chatbot uses the following environment variables:
 - **LangGraph**: Agent orchestration
 - **LangChain Community**: Built-in file management tools
 - **LangChain Unstructured**: Document processing with Unstructured API
+- **aiofiles**: Asynchronous file I/O operations
 - **Click**: CLI interface
 - **SQLite**: Conversation persistence
 
