@@ -1,60 +1,63 @@
 import contextlib
+import os
 from pathlib import Path
 
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.prebuilt import create_react_agent
-from langchain_community.document_loaders import DirectoryLoader
-from langchain_unstructured import UnstructuredLoader
 from langchain_community.tools.file_management.list_dir import ListDirectoryTool
-from langchain_community.tools.file_management.read import ReadFileTool
+from langchain_unstructured import UnstructuredLoader
 
 
-def load_documents_from_directory(directory: str, file_pattern: str = "**/*") -> str:
-    """Load documents from a directory using DirectoryLoader and UnstructuredLoader.
+def unstructured_loader(file_path: str) -> str:
+    """Load a document using the UnstructuredLoader.
     
     Args:
-        directory: Path to the directory to load documents from
-        file_pattern: Glob pattern to match files (default: all files recursively)
+        file_path: Path to the file to load
     """
     try:
-        # Use DirectoryLoader with UnstructuredLoader - let it handle all the complexity
-        loader = DirectoryLoader(
-            directory,
-            glob=file_pattern,
-            loader_cls=UnstructuredLoader,
-            show_progress=False,
-            use_multithreading=True,
-            silent_errors=True
+        path = Path(file_path).resolve()
+        if not path.exists():
+            return f"Error: File '{file_path}' does not exist"
+        
+        if not path.is_file():
+            return f"Error: '{file_path}' is not a file"
+        
+        # Get API configuration from environment
+        api_url = os.getenv("UNSTRUCTURED_API_URL", "https://api.unstructured.io/general/v0/general")
+        api_key = os.getenv("UNSTRUCTURED_API_KEY", "")
+        
+        # Use the proper UnstructuredLoader with API configuration
+        loader = UnstructuredLoader(
+            file_path=str(path),
+            partition_via_api=True,  # Use API instead of local processing
+            strategy="fast",
+            url=api_url,  # Use the configured URL
+            api_key=api_key if api_key else None  # Only pass if not empty
         )
         
-        documents = loader.load()
+        # Load the document
+        documents = list(loader.lazy_load())
         
         if not documents:
-            return f"No documents found in '{directory}' matching pattern '{file_pattern}'"
+            return f"No content extracted from '{file_path}'"
         
-        # Return structured information for the agent to process
-        result = f"Successfully loaded {len(documents)} documents from '{directory}' with pattern '{file_pattern}':\n\n"
+        # Combine all document content
+        combined_text = "\n\n".join([doc.page_content for doc in documents])
         
-        for i, doc in enumerate(documents, 1):
-            source = doc.metadata.get('source', 'Unknown')
-            content_length = len(doc.page_content)
-            result += f"{i}. {source} ({content_length} characters)\n"
+        return f"Successfully loaded '{file_path}' ({len(combined_text)} characters):\n\n{combined_text}"
         
-        return result
-    
     except Exception as e:
-        return f"Error loading documents from '{directory}': {str(e)}"
+        return f"Error loading '{file_path}': {str(e)}"
 
 
-# Create the ReAct Agent with built-in tools
+# Create the ReAct Agent with minimal tools
 graph = create_react_agent(
     "anthropic:claude-sonnet-4-20250514",
     tools=[
         ListDirectoryTool(),
-        ReadFileTool(),
-        load_documents_from_directory
+        unstructured_loader
     ],
-    prompt="You are a helpful assistant with the ability to interact with the file system. You can list directories, read file contents, and load documents from directories. Use these tools to help users explore and understand their file system. When loading documents, you can then read specific files or provide summaries as needed.",
+    prompt="You are a helpful assistant with the ability to interact with the file system. You can list directories and load documents using the UnstructuredLoader. Use these tools to help users explore and understand their file system.",
 )
 
 

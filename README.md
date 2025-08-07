@@ -19,36 +19,6 @@ The chatbot can interact with your file system using the following tools:
 - Built-in LangChain tool for directory listing
 - Handles permission errors gracefully
 
-**Example usage:**
-```
-You: List the files in the current directory
-Assistant: I'll list the files in the current directory for you.
-```
-
-### 2. Read Files (`ReadFileTool`)
-- Read the contents of any text file
-- Built-in LangChain tool for file reading
-- Handles various file encodings automatically
-- Includes file size limits for performance
-
-**Example usage:**
-```
-You: Read the main.py file
-Assistant: I'll read the main.py file for you.
-```
-
-### 3. Load Documents (`load_documents_from_directory`)
-- Load and process documents from directories using DirectoryLoader and UnstructuredLoader
-- Supports various file formats (PDF, DOC, HTML, Markdown, etc.)
-- Configurable file patterns and limits
-- Provides document previews and metadata
-- Uses the Unstructured API service for document processing
-
-**Example usage:**
-```
-You: Load all Python files from the src directory
-Assistant: I'll load the Python files from the src directory for you.
-```
 
 ## Installation
 
@@ -135,8 +105,9 @@ The chatbot uses the following environment variables:
 
 - **Agent**: ReAct agent with built-in LangChain tools
 - **Memory**: SQLite-based checkpointing
-- **Tools**: ListDirectoryTool, ReadFileTool, and custom document loader
+- **Tools**: ListDirectoryTool and UnstructuredLoader
 - **UI**: Interactive command-line interface
+- **Document Processing**: Unstructured API service (Docker container)
 
 ## Security
 
