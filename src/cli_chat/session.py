@@ -44,13 +44,28 @@ async def interactive_chat(thread_id: str):
 
                 print("Assistant: ", end="", flush=True)
 
-                async for msg, _ in graph.astream(
+                final_answer = None
+
+                async for update in graph.astream(
                     {"messages": [{"role": "user", "content": user_input}]},
                     config=config,
-                    stream_mode="messages",
+                    stream_mode="updates",
                 ):
-                    if txt := msg.text():
-                        print(txt, end="", flush=True)
+                    # Every update is a dict keyed by node-names that ran in that step
+                    if "agent" not in update:  # we only care about the LLM node
+                        continue
+
+                    # The agent node always returns {"messages": [...]}
+                    ai_msg = update["agent"]["messages"][-1]
+
+                    # If the agent call still contains a tool-call it's NOT the final turn.
+                    # The final turn is the first assistant message that has **no** tool_calls.
+                    if not getattr(ai_msg, 'tool_calls', None):
+                        final_answer = ai_msg.content  # save the full text
+
+                # Outside the loop we know we have the finished answer.
+                if final_answer is not None:
+                    print(final_answer, flush=True)
 
                 print()  # New line after response
 
