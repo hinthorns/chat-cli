@@ -14,9 +14,9 @@ A powerful command-line chatbot with file system interaction capabilities, built
 
 The chatbot can interact with your file system using the following tools:
 
-### 1. List Files (`list_files`)
+### 1. List Directories (`ListDirectoryTool`)
 - Browse directories and see files/folders
-- Shows file types with emoji indicators (📄 for files, 📁 for directories)
+- Built-in LangChain tool for directory listing
 - Handles permission errors gracefully
 
 **Example usage:**
@@ -25,11 +25,11 @@ You: List the files in the current directory
 Assistant: I'll list the files in the current directory for you.
 ```
 
-### 2. Read Files (`read_file`)
+### 2. Read Files (`ReadFileTool`)
 - Read the contents of any text file
-- Supports multiple encodings (UTF-8, Latin-1, CP1252)
-- 10MB file size limit for performance
-- Shows file size and content
+- Built-in LangChain tool for file reading
+- Handles various file encodings automatically
+- Includes file size limits for performance
 
 **Example usage:**
 ```
@@ -38,28 +38,16 @@ Assistant: I'll read the main.py file for you.
 ```
 
 ### 3. Load Documents (`load_documents_from_directory`)
-- Load and process documents from directories using the Unstructured API
+- Load and process documents from directories using DirectoryLoader and UnstructuredLoader
 - Supports various file formats (PDF, DOC, HTML, Markdown, etc.)
 - Configurable file patterns and limits
 - Provides document previews and metadata
-- Uses Docker-hosted Unstructured API service
+- Uses the Unstructured API service for document processing
 
 **Example usage:**
 ```
 You: Load all Python files from the src directory
 Assistant: I'll load the Python files from the src directory for you.
-```
-
-### 4. File Information (`get_file_info`)
-- Get detailed information about files and directories
-- Shows file size, type, modification dates
-- Detects file types based on extensions
-- Counts files and subdirectories
-
-**Example usage:**
-```
-You: Get information about the README.md file
-Assistant: I'll get detailed information about the README.md file for you.
 ```
 
 ## Installation
@@ -138,16 +126,16 @@ The chatbot uses the following environment variables:
 
 - **LangChain**: Core LLM framework
 - **LangGraph**: Agent orchestration
-- **Unstructured API**: Document processing (Docker container)
+- **LangChain Community**: Built-in file management tools
+- **LangChain Unstructured**: Document processing with Unstructured API
 - **Click**: CLI interface
 - **SQLite**: Conversation persistence
-- **Requests**: HTTP client for API calls
 
 ## Architecture
 
-- **Agent**: ReAct agent with file system tools
+- **Agent**: ReAct agent with built-in LangChain tools
 - **Memory**: SQLite-based checkpointing
-- **Tools**: File system interaction capabilities
+- **Tools**: ListDirectoryTool, ReadFileTool, and custom document loader
 - **UI**: Interactive command-line interface
 
 ## Security

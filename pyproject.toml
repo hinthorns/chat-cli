@@ -16,7 +16,7 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=2.0.11",
     "langchain-community>=0.3.27",
     "python-dotenv>=1.1.1",
-    "requests>=2.32.4",
+    "langchain-unstructured>=0.1.5",
 ]
 
 [project.scripts]
