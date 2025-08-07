@@ -19,8 +19,23 @@ The chatbot can interact with your file system using the following tools:
 - Built-in LangChain tool for directory listing
 - Handles permission errors gracefully
 
+### 2. Document Loading (`UnstructuredLoader`)
+- Load and process documents using the Unstructured API
+- Supports various file formats (PDF, DOC, HTML, Markdown, etc.)
+- Uses the Docker-hosted Unstructured service for processing
+- Handles binary files and complex document structures
+
+### 3. File Summaries (`create_file_summary`)
+- Create quick summaries of large text files
+- Extracts head and tail lines from files
+- Saves summaries as `.summary.txt` files
+- Perfect for getting overviews without reading entire files
+- Configurable number of head/tail lines (default: 10 each)
+
 
 ## Installation
+
+### Local Development
 
 1. Clone the repository:
 ```bash
@@ -46,12 +61,14 @@ cp .env.example .env
 
 ## Usage
 
-### Start a new chat session:
+### Local Development
+
+#### Start a new chat session:
 ```bash
 python main.py chat
 ```
 
-### Continue a previous conversation:
+#### Continue a previous conversation:
 ```bash
 python main.py chat --continue
 ```
@@ -105,7 +122,7 @@ The chatbot uses the following environment variables:
 
 - **Agent**: ReAct agent with built-in LangChain tools
 - **Memory**: SQLite-based checkpointing
-- **Tools**: ListDirectoryTool and UnstructuredLoader
+- **Tools**: ListDirectoryTool, UnstructuredLoader, and file summary tool
 - **UI**: Interactive command-line interface
 - **Document Processing**: Unstructured API service (Docker container)
 

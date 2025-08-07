@@ -8,6 +8,82 @@ from langchain_community.tools.file_management.list_dir import ListDirectoryTool
 from langchain_unstructured import UnstructuredLoader
 
 
+def create_file_summary(file_path: str, head_lines: int = 10, tail_lines: int = 10) -> str:
+    """Create a summary file by extracting head and tail lines from a text file.
+    
+    Args:
+        file_path: Path to the file to summarize
+        head_lines: Number of lines to take from the beginning (default: 10)
+        tail_lines: Number of lines to take from the end (default: 10)
+    """
+    try:
+        path = Path(file_path).resolve()
+        if not path.exists():
+            return f"Error: File '{file_path}' does not exist"
+        
+        if not path.is_file():
+            return f"Error: '{file_path}' is not a file"
+        
+        # Check if it's a text file (simple check)
+        if path.suffix.lower() in ['.pdf', '.doc', '.docx', '.xlsx', '.zip', '.tar', '.gz']:
+            return f"Error: '{file_path}' is not a text file. Use unstructured_loader for binary files."
+        
+        # Read the file and get total lines
+        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+            lines = f.readlines()
+        
+        total_lines = len(lines)
+        
+        if total_lines == 0:
+            return f"Error: File '{file_path}' is empty"
+        
+        # Calculate actual lines to take
+        actual_head = min(head_lines, total_lines)
+        actual_tail = min(tail_lines, total_lines)
+        
+        # Extract head and tail
+        head_content = lines[:actual_head]
+        tail_content = lines[-actual_tail:] if actual_tail > 0 else []
+        
+        # Create summary content
+        summary_lines = []
+        summary_lines.append(f"# Summary of {path.name}")
+        summary_lines.append(f"# Original file: {path}")
+        summary_lines.append(f"# Total lines: {total_lines}")
+        summary_lines.append(f"# Head lines: {actual_head}")
+        summary_lines.append(f"# Tail lines: {actual_tail}")
+        summary_lines.append("")
+        
+        if head_content:
+            summary_lines.append("## HEAD (beginning of file)")
+            summary_lines.extend(head_content)
+            summary_lines.append("")
+        
+        if tail_content and (actual_tail < total_lines or actual_head < total_lines):
+            summary_lines.append("## TAIL (end of file)")
+            summary_lines.extend(tail_content)
+            summary_lines.append("")
+        
+        if actual_head + actual_tail < total_lines:
+            skipped_lines = total_lines - actual_head - actual_tail
+            summary_lines.append(f"## SKIPPED")
+            summary_lines.append(f"# ... {skipped_lines} lines omitted ...")
+        
+        # Create output filename
+        output_path = path.with_suffix(f"{path.suffix}.summary.txt")
+        
+        # Write summary file
+        with open(output_path, 'w', encoding='utf-8') as f:
+            f.writelines(summary_lines)
+        
+        return f"Successfully created summary file: {output_path}\n" \
+               f"Original file: {path.name} ({total_lines} lines)\n" \
+               f"Summary: {len(summary_lines)} lines (head: {actual_head}, tail: {actual_tail})"
+        
+    except Exception as e:
+        return f"Error creating summary for '{file_path}': {str(e)}"
+
+
 def unstructured_loader(file_path: str) -> str:
     """Load a document using the UnstructuredLoader.
     
@@ -55,9 +131,10 @@ graph = create_react_agent(
     "anthropic:claude-sonnet-4-20250514",
     tools=[
         ListDirectoryTool(),
-        unstructured_loader
+        unstructured_loader,
+        create_file_summary
     ],
-    prompt="You are a helpful assistant with the ability to interact with the file system. You can list directories and load documents using the UnstructuredLoader. Use these tools to help users explore and understand their file system.",
+    prompt="You are a helpful assistant with the ability to interact with the file system. You can list directories, load documents using the UnstructuredLoader, and create file summaries by extracting head and tail lines. Use these tools to help users explore and understand their file system. For large text files, consider using create_file_summary to get a quick overview.",
 )
 
 
